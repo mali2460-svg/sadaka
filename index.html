@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صدقة جارية</title>
+    <style>
+        :root {
+            --primary-color: #2c5e43;
+            --secondary-color: #e8edea;
+            --text-color: #333;
+            --accent-color: #d4af37;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: var(--text-color); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .container { max-width: 480px; width: 100%; background: white; padding: 25px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); box-sizing: border-box; }
+        .header { text-align: center; border-bottom: 2px solid var(--secondary-color); padding-bottom: 15px; margin-bottom: 20px; }
+        .header h1 { color: var(--primary-color); font-size: 22px; margin: 5px 0; }
+        .header p { font-size: 15px; color: #666; margin: 5px 0 0 0; font-style: italic; }
+        
+        .section-title { font-size: 16px; color: var(--primary-color); font-weight: bold; margin: 20px 0 10px 0; border-right: 4px solid var(--accent-color); padding-right: 8px; }
+        
+        /* قسم المسبحة */
+        .tasbeeh-card { background: var(--secondary-color); padding: 20px; border-radius: 15px; text-align: center; }
+        #zikrDisplay { font-size: 18px; font-weight: bold; color: var(--primary-color); min-height: 27px; margin-bottom: 10px; }
+        .counter { font-size: 55px; font-weight: bold; color: var(--primary-color); margin: 10px 0; font-family: monospace; }
+        .btn-tap { background-color: var(--primary-color); color: white; border: none; padding: 15px; font-size: 18px; border-radius: 50px; cursor: pointer; width: 100%; box-shadow: 0 4px 10px rgba(44, 94, 67, 0.3); transition: 0.1s; }
+        .btn-tap:active { transform: scale(0.96); }
+        .tasbeeh-controls { display: flex; justify-content: space-between; margin-top: 12px; }
+        .btn-small { background: none; border: none; color: #777; cursor: pointer; font-size: 13px; text-decoration: underline; }
+        
+        /* قسم الأذكار المرئية (المكتوبة) */
+        .azkar-tabs { display: flex; gap: 10px; margin-bottom: 10px; }
+        .tab-btn { flex: 1; padding: 12px; background: var(--secondary-color); border: none; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: bold; color: var(--primary-color); transition: 0.2s; }
+        .tab-btn.active { background: var(--primary-color); color: white; }
+        .azkar-content { background: #fafafa; border: 1px solid #eee; padding: 15px; border-radius: 15px; max-height: 300px; overflow-y: auto; display: none; }
+        .azkar-content.active { display: block; }
+        .zkr-item { background: white; padding: 12px; border-radius: 8px; margin-bottom: 10px; border-right: 3px solid var(--primary-color); font-size: 14px; line-height: 1.6; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .zkr-repeat { display: block; text-align: left; font-size: 12px; color: var(--accent-color); font-weight: bold; margin-top: 5px; }
+        
+        /* قسم الدعاء */
+        .dua-card { background: #fdfbf7; border: 1px dashed var(--accent-color); padding: 15px; border-radius: 15px; font-size: 15px; line-height: 1.6; text-align: justify; color: #444; }
+        
+        .footer { text-align: center; margin-top: 25px; font-size: 11px; color: #999; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>صدقة جارية عن روح <br>محمدابراهيم محمدالامبابي</h1>
+        <p>اللهم اغفر له وارحمه وأكرم نزله ووسع مدخله</p>
+    </div>
+
+    <div class="section-title">المسبحة الإلكترونية</div>
+    <div class="tasbeeh-card">
+        <div id="zikrDisplay">سبحان الله</div>
+        <div class="counter" id="countDisplay">0</div>
+        <button class="btn-tap" onclick="tapTasbeeh()">اضغط للتسبيح</button>
+        <div class="tasbeeh-controls">
+            <button class="btn-small" onclick="nextZikr()">الذكر التالي ↩</button>
+            <button class="btn-small" onclick="resetCounter()">تصفير العداد ↺</button>
+        </div>
+    </div>
+
+    <div class="section-title">الأذكار المكتوبة</div>
+    <div class="azkar-tabs">
+        <button class="tab-btn active" onclick="switchTab('morning')">🌅 أذكار الصباح</button>
+        <button class="tab-btn" onclick="switchTab('evening')">🌃 أذكار المساء</button>
+    </div>
+
+    <div id="morning" class="azkar-content active">
+        <div class="zkr-item">أَصْبَحْنَا وَأَصْبَحَ المُلْكُ للهِ وَالحَمْدُ للهِ، لا إِلَهَ إِلا اللهُ وَحْدَهُ لا شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.<span class="zkr-repeat">(مرة واحدة)</span></div>
+        <div class="zkr-item">آية الكرسي: أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ..."<span class="zkr-repeat">(مرة واحدة)</span></div>
+        <div class="zkr-item">بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.<span class="zkr-repeat">(3 مرات)</span></div>
+        <div class="zkr-item">رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا.<span class="zkr-repeat">(3 مرات)</span></div>
+        <div class="zkr-item">يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.<span class="zkr-repeat">(مرة واحدة)</span></div>
+    </div>
+
+    <div id="evening" class="azkar-content">
+        <div class="zkr-item">أَمْسَيْنَا وَأَمْسَى المُلْكُ للهِ وَالحَمْدُ للهِ، لا إِلَهَ إِلا اللهُ وَحْدَهُ لا شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.<span class="zkr-repeat">(مرة واحدة)</span></div>
+        <div class="zkr-item">آية الكرسي: أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ..."<span class="zkr-repeat">(مرة واحدة)</span></div>
+        <div class="zkr-item">بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.<span class="zkr-repeat">(3 مرات)</span></div>
+        <div class="zkr-item">أَعُوذُ بِكَلِمَاتِ اللهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.<span class="zkr-repeat">(3 مرات)</span></div>
+        <div class="zkr-item">اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.<span class="zkr-repeat">(مرة واحدة)</span></div>
+    </div>
+
+    <div class="section-title">دعاء للمتوفى</div>
+    <div class="dua-card">
+        "اللهم اغفر له وارحمه، وعافه واعف عنه، وأكرم نزله، ووسع مدخله، واغسله بالماء والثلج والبرد، ونقه من الخطايا كما ينقى الثوب الأبيض من الدنس. اللهم أبدله داراً خيراً من داره، وأهلاً خيراً من أهله، وأدخله الجنة، وأعذه من عذاب القبر ومن عذاب النار.. آمين."
+    </div>
+
+    <div class="footer">
+        الدال على الخير كفاعله - ساهم بنشر الرابط لتشارك في الثواب
+    </div>
+</div>
+
+<script>
+    let count = 0;
+    const azkar = ["سبحان الله", "الحمد لله", "لا إله إلا الله", "الله أكبر", "أستغفر الله وأتوب إليه", "اللهم صلِّ وسلم على نبينا محمد"];
+    let zikrIndex = 0;
+    
+    // سياق صوتي لتوليد نغمة كليك عند التسبيح
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playClickSound() {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.05);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+    }
+
+    function tapTasbeeh() {
+        count++;
+        document.getElementById('countDisplay').innerText = count;
+        try { playClickSound(); } catch(e) {}
+        
+        if (count % 33 === 0) {
+            nextZikr();
+        }
+    }
+
+    function nextZikr() {
+        zikrIndex = (zikrIndex + 1) % azkar.length;
+        document.getElementById('zikrDisplay').innerText = azkar[zikrIndex];
+    }
+
+    function resetCounter() {
+        count = 0;
+        document.getElementById('countDisplay').innerText = count;
+    }
+
+    // التنقل بين تبويبات الأذكار
+    function switchTab(tabId) {
+        // إخفاء القوائم
+        document.querySelectorAll('.azkar-content').forEach(el => el.classList.remove('active'));
+        // إلغاء تفعيل الأزرار
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        
+        // تفعيل التبويب المختار
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+</script>
+
+</body>
+</html>
